@@ -7,6 +7,8 @@ export interface TypingStats {
   rawWpm: number;
   accuracy: number;
   errors: number;
+  correctWords: number;
+  attemptedWords: number;
   correctChars: number;
   totalTypedChars: number;
   completedPassages: number;

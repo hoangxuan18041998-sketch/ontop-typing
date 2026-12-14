@@ -27,7 +27,7 @@ function getPerformanceRating(wpm: number, accuracy: number): {
   if (wpm >= 40 && accuracy >= 88) {
     return {
       label: 'Đạt chuẩn',
-      note: 'Tốc độ tốt, có thể cải thiện thêm phản xạ phím ở các dấu câu.',
+      note: 'Tốc độ tốt, tiếp tục duy trì nhịp gõ đều tay để nâng cao thành tích.',
     };
   }
   return {
@@ -148,6 +148,15 @@ export const TestSummaryModal: React.FC<TestSummaryModalProps> = ({
           aria-label="Chi tiết bài kiểm tra"
           className="flex flex-col gap-gutter-sm pt-gutter-xs"
         >
+          <div className="flex flex-wrap items-center justify-between gap-gutter-md py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <span className="font-label text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Tổng số từ gõ đúng
+            </span>
+            <span className="font-mono text-body-md font-semibold text-light-secondary dark:text-teal-accent tabular-nums">
+              {summary.correctWords} từ
+            </span>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-gutter-md py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
             <span className="font-label text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Ký tự chính xác / Tổng ký tự

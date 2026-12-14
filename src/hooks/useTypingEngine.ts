@@ -12,6 +12,8 @@ interface AccumulatedTotals {
   correct: number;
   errors: number;
   totalTyped: number;
+  correctWords: number;
+  attemptedWords: number;
   completedPassages: number;
 }
 
@@ -19,6 +21,8 @@ const EMPTY_TOTALS: AccumulatedTotals = {
   correct: 0,
   errors: 0,
   totalTyped: 0,
+  correctWords: 0,
+  attemptedWords: 0,
   completedPassages: 0,
 };
 
@@ -83,7 +87,50 @@ export function useTypingEngine() {
           errors++;
         }
       }
-      return { correct, errors, total: typed.length };
+
+      let correctWords = 0;
+      let attemptedWords = 0;
+      let idx = 0;
+      while (idx < target.length) {
+        if (target[idx] === ' ') {
+          idx++;
+          continue;
+        }
+        const start = idx;
+        while (idx < target.length && target[idx] !== ' ') {
+          idx++;
+        }
+        const end = idx;
+
+        if (typed.length >= end) {
+          const boundaryOk =
+            end === target.length ||
+            typed.length === end ||
+            typed[end] === target[end];
+
+          if (boundaryOk) {
+            attemptedWords++;
+            let wordMatch = true;
+            for (let j = start; j < end; j++) {
+              if (typed[j] !== target[j]) {
+                wordMatch = false;
+                break;
+              }
+            }
+            if (wordMatch) {
+              correctWords++;
+            }
+          }
+        }
+      }
+
+      return {
+        correct,
+        errors,
+        total: typed.length,
+        correctWords,
+        attemptedWords,
+      };
     },
     []
   );
@@ -114,16 +161,19 @@ export function useTypingEngine() {
       const totalCorrect = acc.correct + current.correct;
       const totalErrors = acc.errors + current.errors;
       const totalTypedChars = acc.totalTyped + current.total;
+      const totalCorrectWords = acc.correctWords + current.correctWords;
+      const totalAttemptedWords = acc.attemptedWords + current.attemptedWords;
       const elapsedForMath = Math.max(1, finalElapsedSec);
+      const elapsedMinutes = elapsedForMath / 60;
 
       const wpm =
-        totalTypedChars === 0
+        totalCorrectWords === 0
           ? 0
-          : Math.round(totalCorrect / 5 / (elapsedForMath / 60));
+          : Math.round(totalCorrectWords / elapsedMinutes);
       const rawWpm =
-        totalTypedChars === 0
+        totalAttemptedWords === 0
           ? 0
-          : Math.round(totalTypedChars / 5 / (elapsedForMath / 60));
+          : Math.round(totalAttemptedWords / elapsedMinutes);
       const accuracy =
         totalTypedChars === 0
           ? 100
@@ -134,6 +184,8 @@ export function useTypingEngine() {
         rawWpm,
         accuracy,
         errors: totalErrors,
+        correctWords: totalCorrectWords,
+        attemptedWords: totalAttemptedWords,
         correctChars: totalCorrect,
         totalTypedChars,
         completedPassages: acc.completedPassages,
@@ -269,6 +321,10 @@ export function useTypingEngine() {
           correct: accumulatedRef.current.correct + currentMetrics.correct,
           errors: accumulatedRef.current.errors + currentMetrics.errors,
           totalTyped: accumulatedRef.current.totalTyped + currentMetrics.total,
+          correctWords:
+            accumulatedRef.current.correctWords + currentMetrics.correctWords,
+          attemptedWords:
+            accumulatedRef.current.attemptedWords + currentMetrics.attemptedWords,
           completedPassages: accumulatedRef.current.completedPassages + 1,
         };
 
@@ -348,16 +404,15 @@ export function useTypingEngine() {
     const correctChars = acc.correct + current.correct;
     const errors = acc.errors + current.errors;
     const totalTypedChars = acc.totalTyped + current.total;
+    const correctWords = acc.correctWords + current.correctWords;
+    const attemptedWords = acc.attemptedWords + current.attemptedWords;
 
     const elapsedForMath = Math.max(1, elapsedSecondsLive);
+    const elapsedMinutes = elapsedForMath / 60;
     const wpm =
-      totalTypedChars === 0
-        ? 0
-        : Math.round(correctChars / 5 / (elapsedForMath / 60));
+      correctWords === 0 ? 0 : Math.round(correctWords / elapsedMinutes);
     const rawWpm =
-      totalTypedChars === 0
-        ? 0
-        : Math.round(totalTypedChars / 5 / (elapsedForMath / 60));
+      attemptedWords === 0 ? 0 : Math.round(attemptedWords / elapsedMinutes);
     const accuracy =
       totalTypedChars === 0
         ? 100
@@ -368,6 +423,8 @@ export function useTypingEngine() {
       rawWpm,
       accuracy,
       errors,
+      correctWords,
+      attemptedWords,
       correctChars,
       totalTypedChars,
       completedPassages: acc.completedPassages,
