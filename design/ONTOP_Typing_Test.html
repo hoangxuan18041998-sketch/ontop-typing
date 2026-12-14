@@ -1,0 +1,565 @@
+<!DOCTYPE html><html lang="vi" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ONTOP Typing Test — Typing Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="2669b5779e7a5a71===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy-deep': '#0a192f',
+        'navy-card': '#112240',
+        'navy-elevated': '#1d3557',
+        'teal-accent': '#64ffda',
+        'amber-accent': '#f59e0b',
+        'muted-slate': '#8391ad',
+        'error-bright': '#ff5451',
+        'text-bright': '#ffffff',
+        'light-primary': '#0d1c32',
+        'light-on-primary': '#ffffff',
+        'light-primary-container': '#d6e3ff',
+        'light-on-primary-container': '#0d1c32',
+        'light-secondary': '#006b58',
+        'light-on-secondary': '#ffffff',
+        'light-secondary-container': '#b8ffe9',
+        'light-on-secondary-container': '#00382d',
+        'light-tertiary': '#855300',
+        'light-on-tertiary': '#ffffff',
+        'light-tertiary-container': '#ffdcb8',
+        'light-on-tertiary-container': '#472a00',
+        'light-error': '#b91a24',
+        'light-on-error': '#ffffff',
+        'light-error-container': '#ffdad7',
+        'light-on-error-container': '#930013',
+        'light-surface': '#f9f9ff',
+        'light-surface-container-low': '#f1f3ff',
+        'light-surface-container': '#e9edff',
+        'light-surface-container-high': '#e0e8ff',
+        'light-on-surface': '#091b39',
+        'light-on-surface-variant': '#44474d',
+        'light-outline': '#75777e',
+        'light-outline-variant': '#c5c6cd',
+        'dark-primary': '#64ffda',
+        'dark-on-primary': '#002019',
+        'dark-primary-container': '#112240',
+        'dark-on-primary-container': '#d8e2ff',
+        'dark-secondary': '#41e4c0',
+        'dark-on-secondary': '#00382d',
+        'dark-secondary-container': '#004d3f',
+        'dark-on-secondary-container': '#b8ffe9',
+        'dark-tertiary': '#f59e0b',
+        'dark-on-tertiary': '#2a1700',
+        'dark-tertiary-container': '#472a00',
+        'dark-on-tertiary-container': '#ffddb8',
+        'dark-error': '#ff5451',
+        'dark-on-error': '#410004',
+        'dark-error-container': '#930013',
+        'dark-on-error-container': '#ffdad7',
+        'dark-surface': '#0a192f',
+        'dark-surface-container-low': '#0d1f3a',
+        'dark-surface-container': '#112240',
+        'dark-surface-container-high': '#192d4f',
+        'dark-on-surface': '#e6f1ff',
+        'dark-on-surface-variant': '#8391ad',
+        'dark-outline': '#39475f',
+        'dark-outline-variant': '#233554',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '40px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes caret-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .typing-caret {
+      animation: caret-blink 1s infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .typing-caret {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-navy-deep text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-teal-accent selection:text-dark-on-primary">
+  <div class="min-h-screen flex flex-col justify-between">
+    <!-- 1. Thanh điều hướng trên cùng -->
+    <header class="w-full border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center justify-center w-10 h-10 rounded-md bg-navy-card border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-headline-md text-teal-accent" aria-hidden="true">keyboard</span>
+          </div>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-primary dark:text-text-bright tracking-tight">ONTOP</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-tertiary dark:text-amber-accent">Typing Studio</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <!-- COMPONENT: button-icon -->
+          <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Chuyển đổi chế độ Sáng hoặc Tối" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container dark:bg-navy-card border border-light-outline-variant dark:border-dark-outline-variant text-light-tertiary dark:text-amber-accent transition-colors duration-state-change ease-state-change hover:border-light-secondary dark:hover:border-teal-accent hover:text-light-secondary dark:hover:text-teal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent">
+            <span id="theme-toggle-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">light_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nội dung chính căn giữa -->
+    <main class="flex-1 flex flex-col justify-center w-full max-w-5xl mx-auto px-page-margin py-gutter-xl gap-gutter-lg">
+      <!-- 2. Thanh công cụ cài đặt ngang phía trên vùng gõ -->
+      <section aria-label="Cài đặt bài kiểm tra" class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Bộ chọn ngôn ngữ -->
+        <!-- COMPONENT: tabs-with-icon -->
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="inline-flex items-center">
+          <div role="tablist" aria-label="Ngôn ngữ văn bản" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container dark:bg-navy-card border border-light-outline-variant dark:border-dark-outline-variant">
+            <button role="tab" id="lang-vi" type="button" aria-selected="true" aria-controls="typing-passage-panel" tabindex="0" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg bg-light-primary dark:bg-dark-surface-container-high text-light-on-primary dark:text-teal-accent transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">translate</span>
+              <span data-design-text-token="label-lg">Tiếng Việt</span>
+            </button>
+            <button role="tab" id="lang-en" type="button" aria-selected="false" aria-controls="typing-passage-panel" tabindex="-1" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-text-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">language</span>
+              <span data-design-text-token="label-lg">Tiếng Anh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bộ chọn mốc thời gian -->
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="inline-flex items-center">
+          <div role="tablist" aria-label="Mốc thời gian kiểm tra" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container dark:bg-navy-card border border-light-outline-variant dark:border-dark-outline-variant">
+            <button role="tab" data-duration="15" type="button" aria-selected="false" aria-controls="typing-passage-panel" tabindex="-1" class="duration-tab px-gutter-md py-gutter-xs rounded-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-text-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent">
+              <span data-design-text-token="mono-sm">15s</span>
+            </button>
+            <button role="tab" data-duration="30" type="button" aria-selected="true" aria-controls="typing-passage-panel" tabindex="0" class="duration-tab px-gutter-md py-gutter-xs rounded-sm font-mono text-mono-sm bg-light-secondary dark:bg-teal-accent text-light-on-secondary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent">
+              <span data-design-text-token="mono-sm">30s</span>
+            </button>
+            <button role="tab" data-duration="60" type="button" aria-selected="false" aria-controls="typing-passage-panel" tabindex="-1" class="duration-tab px-gutter-md py-gutter-xs rounded-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-text-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent">
+              <span data-design-text-token="mono-sm">60s</span>
+            </button>
+            <button role="tab" data-duration="120" type="button" aria-selected="false" aria-controls="typing-passage-panel" tabindex="-1" class="duration-tab px-gutter-md py-gutter-xs rounded-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-text-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent">
+              <span data-design-text-token="mono-sm">120s</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Vùng hiển thị đoạn văn mẫu chính giữa màn hình -->
+      <section aria-label="Vùng gõ văn bản">
+        <!-- COMPONENT: card-action -->
+        <article id="typing-passage-panel" role="tabpanel" data-component-id="card-action" data-component-type="card" data-component-variant="action" tabindex="0" class="w-full p-gutter-xl rounded-lg bg-light-surface-container dark:bg-navy-card border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg focus:outline-none focus:ring-2 focus:ring-teal-accent cursor-text">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-lg text-light-secondary dark:text-teal-accent" aria-hidden="true">edit_note</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Đoạn văn kiểm tra</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-lg text-light-tertiary dark:text-amber-accent" aria-hidden="true">timer</span>
+              <span id="timer-display" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-tertiary dark:text-amber-accent tabular-nums">00:24</span>
+            </div>
+          </header>
+
+          <!-- Vùng văn bản monospace -->
+          <div class="relative min-h-[144px] flex items-center">
+            <p id="passage-container" data-design-text-token="mono-lg" class="font-mono text-mono-lg leading-relaxed select-none break-words" aria-live="off"></p>
+            <input id="hidden-typing-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Nhập văn bản theo đoạn văn mẫu" class="sr-only">
+          </div>
+
+          <footer class="flex items-center justify-between pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <span id="typing-status-text" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Nhấp vào khung hoặc gõ phím để tiếp tục kiểm tra
+            </span>
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-light-on-surface dark:bg-text-bright" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Đúng</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-error dark:text-error-bright">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-light-error dark:bg-error-bright" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Sai</span>
+              </span>
+            </div>
+          </footer>
+        </article>
+      </section>
+
+      <!-- 4. Nút Làm mới (Reset) + gợi ý phím tắt Tab -->
+      <section aria-label="Điều khiển làm mới" class="flex items-center justify-center gap-gutter-md">
+        <!-- COMPONENT: button-with-icon -->
+        <button id="reset-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container dark:bg-navy-card border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:border-light-secondary dark:hover:border-teal-accent hover:text-light-secondary dark:hover:text-teal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">refresh</span>
+          <span data-design-text-token="label-lg">Làm mới</span>
+        </button>
+
+        <div class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <kbd data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-teal-accent">Tab</kbd>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">để làm mới nhanh</span>
+        </div>
+      </section>
+
+      <!-- Hàng 3 thẻ thống kê: Tốc độ (WPM), Độ chính xác (Accuracy %), Số lỗi gõ sai -->
+      <section aria-label="Thống kê kết quả" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+        <!-- Thẻ 1: Tốc độ (WPM) -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-lg bg-light-surface-container dark:bg-navy-card border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Tốc độ (WPM)</h3>
+            <span class="material-symbols-outlined text-headline-md text-light-secondary dark:text-teal-accent" aria-hidden="true">speed</span>
+          </header>
+          <div>
+            <p id="stat-wpm" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-secondary dark:text-teal-accent tabular-nums">76</p>
+          </div>
+        </article>
+
+        <!-- Thẻ 2: Độ chính xác (Accuracy %) -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-lg bg-light-surface-container dark:bg-navy-card border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Độ chính xác (Accuracy %)</h3>
+            <span class="material-symbols-outlined text-headline-md text-light-tertiary dark:text-amber-accent" aria-hidden="true">verified</span>
+          </header>
+          <div>
+            <p id="stat-accuracy" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-tertiary dark:text-amber-accent tabular-nums">94%</p>
+          </div>
+        </article>
+
+        <!-- Thẻ 3: Số lỗi gõ sai -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-lg bg-light-surface-container dark:bg-navy-card border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Số lỗi gõ sai</h3>
+            <span class="material-symbols-outlined text-headline-md text-light-error dark:text-error-bright" aria-hidden="true">error_outline</span>
+          </header>
+          <div>
+            <p id="stat-errors" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-error dark:text-error-bright tabular-nums">1</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Chân trang -->
+    <footer class="w-full border-t border-light-outline-variant dark:border-dark-outline-variant py-gutter-md px-page-margin">
+      <div class="max-w-5xl mx-auto flex items-center justify-center">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">© Tập đoàn ONTOP</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const passages = {
+        vi: [
+          "Tập đoàn ONTOP hướng tới môi trường làm việc minh bạch, tốc độ và chuẩn xác trong từng quy trình vận hành số hóa.",
+          "Kỹ năng soạn thảo văn bản nhanh và chính xác giúp đội ngũ nhân sự nâng cao hiệu suất trao đổi thông tin mỗi ngày."
+        ],
+        en: [
+          "ONTOP builds reliable digital workflows where speed, clarity, and accuracy empower every team member to deliver great work.",
+          "Consistent keyboard fluency improves communication velocity and reduces friction across internal engineering and recruitment teams."
+        ]
+      };
+
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById("theme-toggle-btn");
+      const themeIcon = document.getElementById("theme-toggle-icon");
+      const langViBtn = document.getElementById("lang-vi");
+      const langEnBtn = document.getElementById("lang-en");
+      const durationBtns = Array.from(document.querySelectorAll(".duration-tab"));
+      const passagePanel = document.getElementById("typing-passage-panel");
+      const passageContainer = document.getElementById("passage-container");
+      const hiddenInput = document.getElementById("hidden-typing-input");
+      const timerDisplay = document.getElementById("timer-display");
+      const resetBtn = document.getElementById("reset-btn");
+      const statWpm = document.getElementById("stat-wpm");
+      const statAccuracy = document.getElementById("stat-accuracy");
+      const statErrors = document.getElementById("stat-errors");
+      const statusText = document.getElementById("typing-status-text");
+
+      let currentLang = "vi";
+      let selectedDuration = 30;
+      let timeLeft = 24;
+      let timerId = null;
+      let isRunning = false;
+      let isFinished = false;
+      let passageIndex = 0;
+
+      // Initial showcase state: demonstrates correct (white), error (red), blinking teal cursor, and untyped (muted slate)
+      const initialShowcaseTyped = "Tập đoàn ONT0P hướng ";
+      let typedChars = initialShowcaseTyped.split("");
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60).toString().padStart(2, "0");
+        const s = (sec % 60).toString().padStart(2, "0");
+        return m + ":" + s;
+      }
+
+      function getTargetText() {
+        return passages[currentLang][passageIndex % passages[currentLang].length];
+      }
+
+      function renderPassage() {
+        const target = getTargetText();
+        passageContainer.innerHTML = "";
+
+        for (let i = 0; i < target.length; i++) {
+          const span = document.createElement("span");
+          const ch = target[i];
+
+          if (i < typedChars.length) {
+            if (typedChars[i] === ch) {
+              span.className = "text-light-on-surface dark:text-text-bright";
+            } else {
+              span.className = "text-light-error dark:text-error-bright underline decoration-2 underline-offset-4";
+            }
+          } else {
+            span.className = "text-light-on-surface-variant dark:text-muted-slate";
+          }
+
+          if (i === typedChars.length && !isFinished) {
+            const caret = document.createElement("span");
+            caret.className = "typing-caret inline-block w-0.5 h-6 align-middle bg-light-secondary dark:bg-teal-accent -ml-0.5 mr-0.5";
+            caret.setAttribute("aria-hidden", "true");
+            passageContainer.appendChild(caret);
+          }
+
+          span.textContent = ch;
+          passageContainer.appendChild(span);
+        }
+      }
+
+      function updateStats() {
+        const target = getTargetText();
+        let correct = 0;
+        let errors = 0;
+
+        for (let i = 0; i < typedChars.length; i++) {
+          if (typedChars[i] === target[i]) {
+            correct++;
+          } else {
+            errors++;
+          }
+        }
+
+        const totalTyped = typedChars.length;
+        const elapsedSec = Math.max(1, selectedDuration - timeLeft);
+        const wpm = totalTyped === 0 ? 0 : Math.round((correct / 5) / (elapsedSec / 60));
+        const accuracy = totalTyped === 0 ? 100 : Math.round((correct / totalTyped) * 100);
+
+        statWpm.textContent = String(wpm);
+        statAccuracy.textContent = accuracy + "%";
+        statErrors.textContent = String(errors);
+        timerDisplay.textContent = formatTime(timeLeft);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        isRunning = false;
+      }
+
+      function startTimer() {
+        if (isRunning || isFinished) return;
+        isRunning = true;
+        statusText.textContent = "Đang kiểm tra tốc độ gõ phím...";
+        timerId = setInterval(function () {
+          if (timeLeft > 0) {
+            timeLeft--;
+            updateStats();
+          }
+          if (timeLeft <= 0) {
+            stopTimer();
+            isFinished = true;
+            statusText.textContent = "Hoàn thành! Nhấn Tab hoặc Làm mới để thử lại.";
+            renderPassage();
+          }
+        }, 1000);
+      }
+
+      function resetTest(nextPassage) {
+        stopTimer();
+        if (nextPassage) {
+          passageIndex++;
+        }
+        typedChars = [];
+        timeLeft = selectedDuration;
+        isFinished = false;
+        hiddenInput.value = "";
+        statusText.textContent = "Nhấp vào khung hoặc gõ phím để bắt đầu kiểm tra";
+        renderPassage();
+        updateStats();
+        hiddenInput.focus();
+      }
+
+      function setLanguage(lang) {
+        currentLang = lang;
+        const isVi = lang === "vi";
+        langViBtn.setAttribute("aria-selected", String(isVi));
+        langViBtn.tabIndex = isVi ? 0 : -1;
+        langEnBtn.setAttribute("aria-selected", String(!isVi));
+        langEnBtn.tabIndex = !isVi ? 0 : -1;
+
+        const activeClasses = ["bg-light-primary", "dark:bg-dark-surface-container-high", "text-light-on-primary", "dark:text-teal-accent"];
+        const inactiveClasses = ["text-light-on-surface-variant", "dark:text-dark-on-surface-variant", "hover:text-light-on-surface", "dark:hover:text-text-bright"];
+
+        if (isVi) {
+          langViBtn.classList.add(...activeClasses);
+          langViBtn.classList.remove(...inactiveClasses);
+          langEnBtn.classList.remove(...activeClasses);
+          langEnBtn.classList.add(...inactiveClasses);
+        } else {
+          langEnBtn.classList.add(...activeClasses);
+          langEnBtn.classList.remove(...inactiveClasses);
+          langViBtn.classList.remove(...activeClasses);
+          langViBtn.classList.add(...inactiveClasses);
+        }
+        resetTest(false);
+      }
+
+      function setDuration(sec) {
+        selectedDuration = sec;
+        const activeClasses = ["bg-light-secondary", "dark:bg-teal-accent", "text-light-on-secondary", "dark:text-dark-on-primary"];
+        const inactiveClasses = ["text-light-on-surface-variant", "dark:text-dark-on-surface-variant", "hover:text-light-on-surface", "dark:hover:text-text-bright"];
+
+        durationBtns.forEach(function (btn) {
+          const isSelected = Number(btn.getAttribute("data-duration")) === sec;
+          btn.setAttribute("aria-selected", String(isSelected));
+          btn.tabIndex = isSelected ? 0 : -1;
+          if (isSelected) {
+            btn.classList.add(...activeClasses);
+            btn.classList.remove(...inactiveClasses);
+          } else {
+            btn.classList.remove(...activeClasses);
+            btn.classList.add(...inactiveClasses);
+          }
+        });
+        resetTest(false);
+      }
+
+      themeBtn.addEventListener("click", function () {
+        const isDark = htmlEl.classList.toggle("dark");
+        themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+        try {
+          localStorage.setItem("ontop-theme", isDark ? "dark" : "light");
+        } catch (e) {}
+      });
+
+      langViBtn.addEventListener("click", function () { setLanguage("vi"); });
+      langEnBtn.addEventListener("click", function () { setLanguage("en"); });
+
+      durationBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setDuration(Number(btn.getAttribute("data-duration")));
+        });
+      });
+
+      resetBtn.addEventListener("click", function () {
+        resetTest(true);
+      });
+
+      passagePanel.addEventListener("click", function () {
+        hiddenInput.focus();
+      });
+
+      hiddenInput.addEventListener("input", function (e) {
+        if (isFinished) return;
+        if (!isRunning) {
+          startTimer();
+        }
+        const target = getTargetText();
+        const val = hiddenInput.value;
+        typedChars = val.slice(0, target.length).split("");
+        renderPassage();
+        updateStats();
+
+        if (typedChars.length >= target.length) {
+          stopTimer();
+          isFinished = true;
+          statusText.textContent = "Hoàn thành đoạn văn! Nhấn Tab hoặc Làm mới để tiếp tục.";
+          renderPassage();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          resetTest(true);
+        }
+      });
+
+      // Initialize view
+      renderPassage();
+      updateStats();
+    })();
+  </script>
+
+
+</body></html>

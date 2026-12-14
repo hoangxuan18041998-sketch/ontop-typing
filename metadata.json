@@ -1,0 +1,6 @@
+{
+  "name": "ONTOP Typing Studio",
+  "description": "Ứng dụng kiểm tra tốc độ đánh máy tiếng Việt (Telex/VNI) và tiếng Anh của Tập đoàn ONTOP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
