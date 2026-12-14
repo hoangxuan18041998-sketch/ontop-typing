@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
-import { PASSAGES, pickNextPassageIndex } from '../data/passages';
+import {
+  PASSAGES,
+  getStoredPassageIndex,
+  pickNextPassageIndex,
+  saveStoredPassageIndex,
+} from '../data/passages';
 import type { DurationOption, Language, TestSummary, TypingStats } from '../types/typing';
 
 interface AccumulatedTotals {
@@ -20,7 +25,9 @@ const EMPTY_TOTALS: AccumulatedTotals = {
 export function useTypingEngine() {
   const [language, setLanguageState] = useState<Language>('vi');
   const [duration, setDurationState] = useState<DurationOption>(30);
-  const [passageIndex, setPassageIndex] = useState<number>(0);
+  const [passageIndex, setPassageIndex] = useState<number>(() =>
+    pickNextPassageIndex('vi', getStoredPassageIndex('vi'))
+  );
 
   const [typedChars, setTypedChars] = useState<string[]>([]);
   const [composingStartIndex, setComposingStartIndex] = useState<number | null>(null);
@@ -37,6 +44,10 @@ export function useTypingEngine() {
   const startTimestampRef = useRef<number | null>(null);
   const timerIdRef = useRef<number | null>(null);
   const accumulatedRef = useRef<AccumulatedTotals>({ ...EMPTY_TOTALS });
+  const lastPassageByLangRef = useRef<Record<Language, number | null>>({
+    vi: null,
+    en: null,
+  });
 
   // Keep latest values accessible inside interval callback without stale closures
   const latestStateRef = useRef({
@@ -188,7 +199,12 @@ export function useTypingEngine() {
       }
 
       if (options?.nextPassage || options?.newLanguage !== undefined) {
-        setPassageIndex((prev) => pickNextPassageIndex(targetLang, prev));
+        const excludeIdx =
+          lastPassageByLangRef.current[targetLang] ?? getStoredPassageIndex(targetLang);
+        const nextIdx = pickNextPassageIndex(targetLang, excludeIdx);
+        lastPassageByLangRef.current[targetLang] = nextIdx;
+        saveStoredPassageIndex(targetLang, nextIdx);
+        setPassageIndex(nextIdx);
       }
 
       setTypedChars([]);
@@ -259,9 +275,14 @@ export function useTypingEngine() {
         inputRef.current.value = '';
         setTypedChars([]);
         setComposingStartIndex(null);
-        setPassageIndex((prev) =>
-          pickNextPassageIndex(latestStateRef.current.language, prev)
-        );
+        const currentLang = latestStateRef.current.language;
+        const excludeIdx =
+          lastPassageByLangRef.current[currentLang] ??
+          latestStateRef.current.passageIndex;
+        const nextIdx = pickNextPassageIndex(currentLang, excludeIdx);
+        lastPassageByLangRef.current[currentLang] = nextIdx;
+        saveStoredPassageIndex(currentLang, nextIdx);
+        setPassageIndex(nextIdx);
         return;
       }
 
@@ -308,6 +329,12 @@ export function useTypingEngine() {
       stopTimer();
     };
   }, [stopTimer]);
+
+  // Persist the active passage index per language so F5 reloads never repeat it
+  useEffect(() => {
+    lastPassageByLangRef.current[language] = passageIndex;
+    saveStoredPassageIndex(language, passageIndex);
+  }, [language, passageIndex]);
 
   // Auto-focus hidden input on initial mount
   useEffect(() => {
