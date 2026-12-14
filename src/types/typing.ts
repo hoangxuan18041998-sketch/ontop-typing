@@ -2,6 +2,14 @@ export type Language = 'vi' | 'en';
 
 export type DurationOption = 15 | 30 | 60 | 120;
 
+export interface WordToken {
+  wordIndex: number;
+  start: number;
+  end: number;
+  chars: string[];
+  hasTrailingSpace: boolean;
+}
+
 export interface TypingStats {
   wpm: number;
   rawWpm: number;

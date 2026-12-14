@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TestSummaryModal } from './components/TestSummaryModal';
 import { useTypingEngine } from './hooks/useTypingEngine';
 import type { DurationOption } from './types/typing';
@@ -32,7 +32,8 @@ export default function App() {
   const {
     language,
     duration,
-    targetChars,
+    wordTokens,
+    activeWordIndex,
     typedChars,
     composingStartIndex,
     timeLeft,
@@ -54,6 +55,11 @@ export default function App() {
     handleCompositionEnd,
     handlePaste,
   } = useTypingEngine();
+
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [scrollOffsetY, setScrollOffsetY] = useState<number>(0);
+  const [layoutTick, setLayoutTick] = useState<number>(0);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -82,6 +88,29 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [resetTest]);
 
+  // Recalculate line offsets if viewport width changes
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      setLayoutTick((t) => t + 1);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Keep active line pinned to the top row of the 4-line viewport;
+  // completed first rows automatically scroll out of view above.
+  useLayoutEffect(() => {
+    wordRefs.current.length = wordTokens.length;
+    const activeEl = wordRefs.current[activeWordIndex];
+    if (!activeEl) {
+      setScrollOffsetY(0);
+      return;
+    }
+    setScrollOffsetY(activeEl.offsetTop);
+  }, [activeWordIndex, wordTokens, layoutTick]);
+
   const statusMessage = isFinished
     ? 'Hoàn thành! Nhấn Tab hoặc Làm mới để thử lại.'
     : isRunning
@@ -91,6 +120,15 @@ export default function App() {
       : isInputFocused
         ? 'Gõ ký tự đầu tiên để bắt đầu đếm ngược'
         : 'Nhấp vào khung hoặc gõ phím để bắt đầu kiểm tra';
+
+  const renderCaret = () => (
+    <span
+      className="relative inline-block w-0 h-[40px] align-top pointer-events-none"
+      aria-hidden="true"
+    >
+      <span className="typing-caret absolute left-0 top-[7px] w-[2px] h-[26px] bg-light-secondary dark:bg-teal-accent" />
+    </span>
+  );
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-light-surface dark:bg-navy-deep text-light-on-surface dark:text-dark-on-surface font-body">
@@ -226,7 +264,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 3. Vùng hiển thị đoạn văn mẫu chính giữa màn hình */}
+        {/* 3. Vùng hiển thị đoạn văn mẫu chính giữa màn hình (cố định 4 hàng, cuộn từng hàng vô tận) */}
         <section aria-label="Vùng gõ văn bản">
           <article
             id="typing-passage-panel"
@@ -267,58 +305,88 @@ export default function App() {
               </div>
             </header>
 
-            {/* Vùng văn bản monospace */}
-            <div className="relative min-h-[144px] flex items-center">
-              <p
-                id="passage-container"
-                className="font-mono text-mono-lg leading-relaxed select-none break-words"
-                aria-live="off"
+            {/* Khung văn bản monospace cố định 4 hàng (4 × 40px = 160px) */}
+            <div
+              ref={viewportRef}
+              className="relative h-[160px] overflow-hidden"
+            >
+              <div
+                className="relative px-[2px] transition-transform duration-150 ease-out motion-reduce:transition-none"
+                style={{ transform: `translateY(-${scrollOffsetY}px)` }}
               >
-                {targetChars.map((ch, index) => {
-                  const isTyped = index < typedChars.length;
-                  const typedChar = isTyped ? typedChars[index] : '';
-                  const isCorrect = isTyped && typedChar === ch;
-                  const isBeingComposed =
-                    isTyped &&
-                    !isCorrect &&
-                    composingStartIndex !== null &&
-                    index >= composingStartIndex;
+                <p
+                  id="passage-container"
+                  className="font-mono text-mono-lg leading-[40px] select-none"
+                  aria-live="off"
+                >
+                  {wordTokens.map((token) => {
+                    const spaceIndex = token.end;
+                    const spaceTyped = spaceIndex < typedChars.length;
+                    const spaceWrong = spaceTyped && typedChars[spaceIndex] !== ' ';
 
-                  let charClass =
-                    'text-light-on-surface-variant dark:text-muted-slate';
-                  if (isTyped) {
-                    if (isCorrect) {
-                      charClass = 'text-light-on-surface dark:text-text-bright';
-                    } else if (isBeingComposed) {
-                      charClass =
-                        'text-light-tertiary dark:text-amber-accent underline decoration-dashed decoration-1 underline-offset-4';
-                    } else {
-                      charClass =
-                        'text-light-error dark:text-error-bright underline decoration-2 underline-offset-4';
-                    }
-                  }
-
-                  const showCaretBefore = index === typedChars.length && !isFinished;
-
-                  return (
-                    <React.Fragment key={index}>
-                      {showCaretBefore && (
+                    return (
+                      <React.Fragment key={token.wordIndex}>
                         <span
-                          className="typing-caret inline-block w-0.5 h-6 align-middle bg-light-secondary dark:bg-teal-accent -ml-0.5 mr-0.5"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className={charClass}>{ch}</span>
-                    </React.Fragment>
-                  );
-                })}
-                {typedChars.length >= targetChars.length && !isFinished && (
-                  <span
-                    className="typing-caret inline-block w-0.5 h-6 align-middle bg-light-secondary dark:bg-teal-accent ml-0.5"
-                    aria-hidden="true"
-                  />
-                )}
-              </p>
+                          ref={(el) => {
+                            wordRefs.current[token.wordIndex] = el;
+                          }}
+                          className="inline-block whitespace-nowrap"
+                        >
+                          {token.chars.map((ch, offset) => {
+                            const charIndex = token.start + offset;
+                            const isTyped = charIndex < typedChars.length;
+                            const isCorrect = isTyped && typedChars[charIndex] === ch;
+                            const isBeingComposed =
+                              isTyped &&
+                              !isCorrect &&
+                              composingStartIndex !== null &&
+                              charIndex >= composingStartIndex;
+
+                            let charClass =
+                              'text-light-on-surface-variant dark:text-muted-slate';
+                            if (isTyped) {
+                              if (isCorrect) {
+                                charClass =
+                                  'text-light-on-surface dark:text-text-bright';
+                              } else if (isBeingComposed) {
+                                charClass =
+                                  'text-light-tertiary dark:text-amber-accent underline decoration-dashed decoration-1 underline-offset-4';
+                              } else {
+                                charClass =
+                                  'text-light-error dark:text-error-bright underline decoration-2 underline-offset-4';
+                              }
+                            }
+
+                            const showCaretBefore =
+                              charIndex === typedChars.length && !isFinished;
+
+                            return (
+                              <React.Fragment key={charIndex}>
+                                {showCaretBefore && renderCaret()}
+                                <span className={charClass}>{ch}</span>
+                              </React.Fragment>
+                            );
+                          })}
+                          {typedChars.length === token.end &&
+                            !isFinished &&
+                            renderCaret()}
+                        </span>
+                        {token.hasTrailingSpace && (
+                          <span
+                            className={
+                              spaceWrong
+                                ? 'bg-light-error/25 dark:bg-error-bright/25 rounded-xs'
+                                : undefined
+                            }
+                          >
+                            {' '}
+                          </span>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </p>
+              </div>
 
               {/* Uncontrolled input preserves native Vietnamese IME (Telex / VNI) composition without character duplication */}
               <input

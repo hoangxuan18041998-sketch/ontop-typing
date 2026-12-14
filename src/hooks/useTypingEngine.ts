@@ -6,35 +6,87 @@ import {
   pickNextPassageIndex,
   saveStoredPassageIndex,
 } from '../data/passages';
-import type { DurationOption, Language, TestSummary, TypingStats } from '../types/typing';
+import type {
+  DurationOption,
+  Language,
+  TestSummary,
+  TypingStats,
+  WordToken,
+} from '../types/typing';
 
-interface AccumulatedTotals {
-  correct: number;
-  errors: number;
-  totalTyped: number;
-  correctWords: number;
-  attemptedWords: number;
-  completedPassages: number;
+const APPEND_THRESHOLD_CHARS = 240;
+
+interface StreamSession {
+  text: string;
+  openingIndex: number;
+  lastAppendedIndex: number;
+  appendedCount: number;
 }
 
-const EMPTY_TOTALS: AccumulatedTotals = {
-  correct: 0,
-  errors: 0,
-  totalTyped: 0,
-  correctWords: 0,
-  attemptedWords: 0,
-  completedPassages: 0,
-};
+function createInitialStream(
+  language: Language,
+  excludeOpeningIndex?: number | null
+): StreamSession {
+  const excluded =
+    excludeOpeningIndex !== undefined && excludeOpeningIndex !== null
+      ? excludeOpeningIndex
+      : getStoredPassageIndex(language);
+
+  const firstIdx = pickNextPassageIndex(language, excluded);
+  const secondIdx = pickNextPassageIndex(language, firstIdx);
+  const list = PASSAGES[language];
+
+  return {
+    text: `${list[firstIdx]} ${list[secondIdx]}`,
+    openingIndex: firstIdx,
+    lastAppendedIndex: secondIdx,
+    appendedCount: 2,
+  };
+}
+
+function tokenizeWords(chars: string[]): WordToken[] {
+  const tokens: WordToken[] = [];
+  let idx = 0;
+  let wordIndex = 0;
+
+  while (idx < chars.length) {
+    if (chars[idx] === ' ') {
+      idx++;
+      continue;
+    }
+    const start = idx;
+    const wordChars: string[] = [];
+    while (idx < chars.length && chars[idx] !== ' ') {
+      wordChars.push(chars[idx]);
+      idx++;
+    }
+    const end = idx;
+    const hasTrailingSpace = idx < chars.length && chars[idx] === ' ';
+
+    tokens.push({
+      wordIndex,
+      start,
+      end,
+      chars: wordChars,
+      hasTrailingSpace,
+    });
+    wordIndex++;
+  }
+
+  return tokens;
+}
 
 export function useTypingEngine() {
   const [language, setLanguageState] = useState<Language>('vi');
   const [duration, setDurationState] = useState<DurationOption>(30);
-  const [passageIndex, setPassageIndex] = useState<number>(() =>
-    pickNextPassageIndex('vi', getStoredPassageIndex('vi'))
+  const [stream, setStream] = useState<StreamSession>(() =>
+    createInitialStream('vi')
   );
 
   const [typedChars, setTypedChars] = useState<string[]>([]);
-  const [composingStartIndex, setComposingStartIndex] = useState<number | null>(null);
+  const [composingStartIndex, setComposingStartIndex] = useState<number | null>(
+    null
+  );
   const [timeLeft, setTimeLeft] = useState<number>(30);
   const [elapsedSecondsLive, setElapsedSecondsLive] = useState<number>(0);
   const [isRunning, setIsRunning] = useState<boolean>(false);
@@ -47,27 +99,42 @@ export function useTypingEngine() {
   const isComposingRef = useRef<boolean>(false);
   const startTimestampRef = useRef<number | null>(null);
   const timerIdRef = useRef<number | null>(null);
-  const accumulatedRef = useRef<AccumulatedTotals>({ ...EMPTY_TOTALS });
-  const lastPassageByLangRef = useRef<Record<Language, number | null>>({
+  const lastOpeningByLangRef = useRef<Record<Language, number | null>>({
     vi: null,
     en: null,
   });
+
+  const targetChars = useMemo(() => Array.from(stream.text), [stream.text]);
+  const wordTokens = useMemo(() => tokenizeWords(targetChars), [targetChars]);
+
+  const activeWordIndex = useMemo(() => {
+    if (wordTokens.length === 0) return 0;
+    const cursor = typedChars.length;
+    for (let i = 0; i < wordTokens.length; i++) {
+      if (cursor <= wordTokens[i].end) {
+        return i;
+      }
+    }
+    return wordTokens.length - 1;
+  }, [typedChars.length, wordTokens]);
 
   // Keep latest values accessible inside interval callback without stale closures
   const latestStateRef = useRef({
     language,
     duration,
-    passageIndex,
+    targetChars,
+    wordTokens,
     typedChars,
+    appendedCount: stream.appendedCount,
   });
-  latestStateRef.current = { language, duration, passageIndex, typedChars };
-
-  const currentPassage = useMemo(() => {
-    const list = PASSAGES[language];
-    return list[passageIndex % list.length];
-  }, [language, passageIndex]);
-
-  const targetChars = useMemo(() => Array.from(currentPassage), [currentPassage]);
+  latestStateRef.current = {
+    language,
+    duration,
+    targetChars,
+    wordTokens,
+    typedChars,
+    appendedCount: stream.appendedCount,
+  };
 
   const stopTimer = useCallback(() => {
     if (timerIdRef.current !== null) {
@@ -76,8 +143,8 @@ export function useTypingEngine() {
     }
   }, []);
 
-  const computeCurrentPassageMetrics = useCallback(
-    (typed: string[], target: string[]) => {
+  const computeMetrics = useCallback(
+    (typed: string[], target: string[], tokens: WordToken[]) => {
       let correct = 0;
       let errors = 0;
       for (let i = 0; i < typed.length; i++) {
@@ -90,28 +157,18 @@ export function useTypingEngine() {
 
       let correctWords = 0;
       let attemptedWords = 0;
-      let idx = 0;
-      while (idx < target.length) {
-        if (target[idx] === ' ') {
-          idx++;
-          continue;
-        }
-        const start = idx;
-        while (idx < target.length && target[idx] !== ' ') {
-          idx++;
-        }
-        const end = idx;
-
-        if (typed.length >= end) {
+      for (let w = 0; w < tokens.length; w++) {
+        const token = tokens[w];
+        if (typed.length >= token.end) {
           const boundaryOk =
-            end === target.length ||
-            typed.length === end ||
-            typed[end] === target[end];
+            !token.hasTrailingSpace ||
+            typed.length === token.end ||
+            typed[token.end] === ' ';
 
           if (boundaryOk) {
             attemptedWords++;
             let wordMatch = true;
-            for (let j = start; j < end; j++) {
+            for (let j = token.start; j < token.end; j++) {
               if (typed[j] !== target[j]) {
                 wordMatch = false;
                 break;
@@ -121,6 +178,8 @@ export function useTypingEngine() {
               correctWords++;
             }
           }
+        } else {
+          break;
         }
       }
 
@@ -148,47 +207,39 @@ export function useTypingEngine() {
       const {
         language: lang,
         duration: dur,
-        passageIndex: pIdx,
+        targetChars: tgt,
+        wordTokens: tokens,
         typedChars: typed,
+        appendedCount,
       } = latestStateRef.current;
 
-      const list = PASSAGES[lang];
-      const passage = list[pIdx % list.length];
-      const tgt = Array.from(passage);
-      const current = computeCurrentPassageMetrics(typed, tgt);
-      const acc = accumulatedRef.current;
-
-      const totalCorrect = acc.correct + current.correct;
-      const totalErrors = acc.errors + current.errors;
-      const totalTypedChars = acc.totalTyped + current.total;
-      const totalCorrectWords = acc.correctWords + current.correctWords;
-      const totalAttemptedWords = acc.attemptedWords + current.attemptedWords;
+      const metrics = computeMetrics(typed, tgt, tokens);
       const elapsedForMath = Math.max(1, finalElapsedSec);
       const elapsedMinutes = elapsedForMath / 60;
 
       const wpm =
-        totalCorrectWords === 0
+        metrics.correctWords === 0
           ? 0
-          : Math.round(totalCorrectWords / elapsedMinutes);
+          : Math.round(metrics.correctWords / elapsedMinutes);
       const rawWpm =
-        totalAttemptedWords === 0
+        metrics.attemptedWords === 0
           ? 0
-          : Math.round(totalAttemptedWords / elapsedMinutes);
+          : Math.round(metrics.attemptedWords / elapsedMinutes);
       const accuracy =
-        totalTypedChars === 0
+        metrics.total === 0
           ? 100
-          : Math.round((totalCorrect / totalTypedChars) * 100);
+          : Math.round((metrics.correct / metrics.total) * 100);
 
       const testSummary: TestSummary = {
         wpm,
         rawWpm,
         accuracy,
-        errors: totalErrors,
-        correctWords: totalCorrectWords,
-        attemptedWords: totalAttemptedWords,
-        correctChars: totalCorrect,
-        totalTypedChars,
-        completedPassages: acc.completedPassages,
+        errors: metrics.errors,
+        correctWords: metrics.correctWords,
+        attemptedWords: metrics.attemptedWords,
+        correctChars: metrics.correct,
+        totalTypedChars: metrics.total,
+        completedPassages: appendedCount,
         language: lang,
         duration: dur,
         elapsedSeconds: finalElapsedSec,
@@ -198,7 +249,7 @@ export function useTypingEngine() {
       setSummary(testSummary);
       setIsSummaryOpen(true);
     },
-    [computeCurrentPassageMetrics, stopTimer]
+    [computeMetrics, stopTimer]
   );
 
   const startTimer = useCallback(() => {
@@ -238,7 +289,6 @@ export function useTypingEngine() {
       stopTimer();
       isComposingRef.current = false;
       startTimestampRef.current = null;
-      accumulatedRef.current = { ...EMPTY_TOTALS };
 
       const targetLang = options?.newLanguage ?? latestStateRef.current.language;
       const targetDur = options?.newDuration ?? latestStateRef.current.duration;
@@ -251,12 +301,13 @@ export function useTypingEngine() {
       }
 
       if (options?.nextPassage || options?.newLanguage !== undefined) {
-        const excludeIdx =
-          lastPassageByLangRef.current[targetLang] ?? getStoredPassageIndex(targetLang);
-        const nextIdx = pickNextPassageIndex(targetLang, excludeIdx);
-        lastPassageByLangRef.current[targetLang] = nextIdx;
-        saveStoredPassageIndex(targetLang, nextIdx);
-        setPassageIndex(nextIdx);
+        const excludeOpening =
+          lastOpeningByLangRef.current[targetLang] ??
+          getStoredPassageIndex(targetLang);
+        const nextStream = createInitialStream(targetLang, excludeOpening);
+        lastOpeningByLangRef.current[targetLang] = nextStream.openingIndex;
+        saveStoredPassageIndex(targetLang, nextStream.openingIndex);
+        setStream(nextStream);
       }
 
       setTypedChars([]);
@@ -298,8 +349,40 @@ export function useTypingEngine() {
     [duration, focusInput, isFinished, isRunning, resetTest, typedChars.length]
   );
 
+  const ensureBufferAhead = useCallback((typedCount: number) => {
+    setStream((prev) => {
+      const remaining = Array.from(prev.text).length - typedCount;
+      if (remaining >= APPEND_THRESHOLD_CHARS) {
+        return prev;
+      }
+
+      const lang = latestStateRef.current.language;
+      const list = PASSAGES[lang];
+      let nextText = prev.text;
+      let lastIdx = prev.lastAppendedIndex;
+      let added = 0;
+      let totalLen = Array.from(nextText).length;
+
+      while (totalLen - typedCount < APPEND_THRESHOLD_CHARS) {
+        const nextIdx = pickNextPassageIndex(lang, lastIdx);
+        const chunk = list[nextIdx];
+        nextText = `${nextText} ${chunk}`;
+        lastIdx = nextIdx;
+        added++;
+        totalLen += 1 + Array.from(chunk).length;
+      }
+
+      return {
+        text: nextText,
+        openingIndex: prev.openingIndex,
+        lastAppendedIndex: lastIdx,
+        appendedCount: prev.appendedCount + added,
+      };
+    });
+  }, []);
+
   const syncFromInput = useCallback(
-    (isComposingNow: boolean) => {
+    (_isComposingNow: boolean) => {
       if (isFinished || !inputRef.current) return;
 
       const raw = inputRef.current.value;
@@ -310,53 +393,18 @@ export function useTypingEngine() {
         startTimer();
       }
 
-      // If user completed the current passage and is not mid-IME composition,
-      // bank stats and seamlessly load the next passage while the timer keeps running.
-      if (!isComposingNow && chars.length >= targetChars.length) {
-        const currentMetrics = computeCurrentPassageMetrics(
-          chars.slice(0, targetChars.length),
-          targetChars
-        );
-        accumulatedRef.current = {
-          correct: accumulatedRef.current.correct + currentMetrics.correct,
-          errors: accumulatedRef.current.errors + currentMetrics.errors,
-          totalTyped: accumulatedRef.current.totalTyped + currentMetrics.total,
-          correctWords:
-            accumulatedRef.current.correctWords + currentMetrics.correctWords,
-          attemptedWords:
-            accumulatedRef.current.attemptedWords + currentMetrics.attemptedWords,
-          completedPassages: accumulatedRef.current.completedPassages + 1,
-        };
-
-        inputRef.current.value = '';
-        setTypedChars([]);
-        setComposingStartIndex(null);
-        const currentLang = latestStateRef.current.language;
-        const excludeIdx =
-          lastPassageByLangRef.current[currentLang] ??
-          latestStateRef.current.passageIndex;
-        const nextIdx = pickNextPassageIndex(currentLang, excludeIdx);
-        lastPassageByLangRef.current[currentLang] = nextIdx;
-        saveStoredPassageIndex(currentLang, nextIdx);
-        setPassageIndex(nextIdx);
-        return;
-      }
-
+      ensureBufferAhead(chars.length);
       setTypedChars(chars);
     },
-    [
-      computeCurrentPassageMetrics,
-      isFinished,
-      isRunning,
-      startTimer,
-      targetChars,
-    ]
+    [ensureBufferAhead, isFinished, isRunning, startTimer]
   );
 
   const handleCompositionStart = useCallback(() => {
     if (isFinished || !inputRef.current) return;
     isComposingRef.current = true;
-    const currentLen = Array.from(inputRef.current.value.normalize('NFC')).length;
+    const currentLen = Array.from(
+      inputRef.current.value.normalize('NFC')
+    ).length;
     setComposingStartIndex(currentLen);
   }, [isFinished]);
 
@@ -386,11 +434,11 @@ export function useTypingEngine() {
     };
   }, [stopTimer]);
 
-  // Persist the active passage index per language so F5 reloads never repeat it
+  // Persist opening passage index per language so F5 reloads never repeat it
   useEffect(() => {
-    lastPassageByLangRef.current[language] = passageIndex;
-    saveStoredPassageIndex(language, passageIndex);
-  }, [language, passageIndex]);
+    lastOpeningByLangRef.current[language] = stream.openingIndex;
+    saveStoredPassageIndex(language, stream.openingIndex);
+  }, [language, stream.openingIndex]);
 
   // Auto-focus hidden input on initial mount
   useEffect(() => {
@@ -398,44 +446,49 @@ export function useTypingEngine() {
   }, [focusInput]);
 
   const stats: TypingStats = useMemo(() => {
-    const current = computeCurrentPassageMetrics(typedChars, targetChars);
-    const acc = accumulatedRef.current;
-
-    const correctChars = acc.correct + current.correct;
-    const errors = acc.errors + current.errors;
-    const totalTypedChars = acc.totalTyped + current.total;
-    const correctWords = acc.correctWords + current.correctWords;
-    const attemptedWords = acc.attemptedWords + current.attemptedWords;
-
+    const metrics = computeMetrics(typedChars, targetChars, wordTokens);
     const elapsedForMath = Math.max(1, elapsedSecondsLive);
     const elapsedMinutes = elapsedForMath / 60;
+
     const wpm =
-      correctWords === 0 ? 0 : Math.round(correctWords / elapsedMinutes);
+      metrics.correctWords === 0
+        ? 0
+        : Math.round(metrics.correctWords / elapsedMinutes);
     const rawWpm =
-      attemptedWords === 0 ? 0 : Math.round(attemptedWords / elapsedMinutes);
+      metrics.attemptedWords === 0
+        ? 0
+        : Math.round(metrics.attemptedWords / elapsedMinutes);
     const accuracy =
-      totalTypedChars === 0
+      metrics.total === 0
         ? 100
-        : Math.round((correctChars / totalTypedChars) * 100);
+        : Math.round((metrics.correct / metrics.total) * 100);
 
     return {
       wpm,
       rawWpm,
       accuracy,
-      errors,
-      correctWords,
-      attemptedWords,
-      correctChars,
-      totalTypedChars,
-      completedPassages: acc.completedPassages,
+      errors: metrics.errors,
+      correctWords: metrics.correctWords,
+      attemptedWords: metrics.attemptedWords,
+      correctChars: metrics.correct,
+      totalTypedChars: metrics.total,
+      completedPassages: stream.appendedCount,
     };
-  }, [computeCurrentPassageMetrics, elapsedSecondsLive, targetChars, typedChars]);
+  }, [
+    computeMetrics,
+    elapsedSecondsLive,
+    stream.appendedCount,
+    targetChars,
+    typedChars,
+    wordTokens,
+  ]);
 
   return {
     language,
     duration,
-    currentPassage,
     targetChars,
+    wordTokens,
+    activeWordIndex,
     typedChars,
     composingStartIndex,
     timeLeft,
