@@ -14,7 +14,7 @@ import type {
   WordToken,
 } from '../types/typing';
 
-const APPEND_THRESHOLD_CHARS = 240;
+const APPEND_THRESHOLD_CHARS = 480;
 
 interface StreamSession {
   text: string;
@@ -32,15 +32,24 @@ function createInitialStream(
       ? excludeOpeningIndex
       : getStoredPassageIndex(language);
 
-  const firstIdx = pickNextPassageIndex(language, excluded);
-  const secondIdx = pickNextPassageIndex(language, firstIdx);
   const list = PASSAGES[language];
+  const firstIdx = pickNextPassageIndex(language, excluded);
+  let text = list[firstIdx];
+  let lastIdx = firstIdx;
+  let count = 1;
+
+  while (Array.from(text).length < APPEND_THRESHOLD_CHARS) {
+    const nextIdx = pickNextPassageIndex(language, lastIdx);
+    text = `${text} ${list[nextIdx]}`;
+    lastIdx = nextIdx;
+    count++;
+  }
 
   return {
-    text: `${list[firstIdx]} ${list[secondIdx]}`,
+    text,
     openingIndex: firstIdx,
-    lastAppendedIndex: secondIdx,
-    appendedCount: 2,
+    lastAppendedIndex: lastIdx,
+    appendedCount: count,
   };
 }
 
