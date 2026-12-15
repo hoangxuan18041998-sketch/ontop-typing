@@ -87,7 +87,7 @@ function tokenizeWords(chars: string[]): WordToken[] {
 
 export function useTypingEngine() {
   const [language, setLanguageState] = useState<Language>('vi');
-  const [duration, setDurationState] = useState<DurationOption>(30);
+  const [duration, setDurationState] = useState<DurationOption>(60);
   const [stream, setStream] = useState<StreamSession>(() =>
     createInitialStream('vi')
   );
@@ -96,7 +96,7 @@ export function useTypingEngine() {
   const [composingStartIndex, setComposingStartIndex] = useState<number | null>(
     null
   );
-  const [timeLeft, setTimeLeft] = useState<number>(30);
+  const [timeLeft, setTimeLeft] = useState<number>(60);
   const [elapsedSecondsLive, setElapsedSecondsLive] = useState<number>(0);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [isFinished, setIsFinished] = useState<boolean>(false);

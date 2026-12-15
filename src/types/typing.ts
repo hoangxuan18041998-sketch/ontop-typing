@@ -1,6 +1,6 @@
 export type Language = 'vi' | 'en';
 
-export type DurationOption = 15 | 30 | 60 | 120;
+export type DurationOption = 20 | 30 | 60 | 120;
 
 export interface WordToken {
   wordIndex: number;

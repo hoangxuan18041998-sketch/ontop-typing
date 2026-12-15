@@ -8,7 +8,7 @@ import { TestSummaryModal } from './components/TestSummaryModal';
 import { useTypingEngine } from './hooks/useTypingEngine';
 import type { DurationOption } from './types/typing';
 
-const DURATIONS: readonly DurationOption[] = [15, 30, 60, 120];
+const DURATIONS: readonly DurationOption[] = [20, 30, 60, 120];
 
 function formatTime(sec: number): string {
   const m = Math.floor(sec / 60)
